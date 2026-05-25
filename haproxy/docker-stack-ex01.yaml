@@ -1,0 +1,36 @@
+version: "3.8"
+
+services:
+  web:
+    image: nginx:latest
+    deploy:
+      replicas: 3
+      restart_policy:
+        condition: on-failure
+    ports:
+      - "80:80"
+    networks:
+      - app-network
+
+  db:
+    image: postgres:latest
+    environment:
+      POSTGRES_PASSWORD: example
+    deploy:
+      replicas: 1
+    networks:
+      - app-network
+
+  proxy:
+    image: jwilder/nginx-proxy
+    environment:
+      DEFAULT_HOST: manager.vps
+    deploy:
+      replicas: 2
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: overlay
+
